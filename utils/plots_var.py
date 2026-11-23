@@ -276,7 +276,10 @@ def comparison_plot(
         for spec_num in range(0,num_dist_specs):
             if list(colour_map):
                 Norm = pltcolors.LogNorm(vmin=np.min(colour_map), vmax=np.max(colour_map)) if log_colour_map else pltcolors.Normalize(vmin=np.min(colour_map), vmax=np.max(colour_map))
-                axis.errorbar(x=[targ[spec_num][0]], y=mode(lat[spec_num]).mode, 
+                # axis.errorbar(x=[targ[spec_num][0]], y=mode(lat[spec_num]).mode, 
+                #               yerr=[[np.quantile(lat[spec_num], 0.16)], [np.quantile(lat[spec_num], 0.84)]], 
+                #               linestyle='None', alpha=0.1, markersize=15, c='k')
+                axis.errorbar(x=[targ[spec_num][0]], y=np.median(lat[spec_num]), 
                               yerr=[[np.quantile(lat[spec_num], 0.16)], [np.quantile(lat[spec_num], 0.84)]], 
                               linestyle='None', alpha=0.1, markersize=15, c='k')
                 mode_counts.append(mode(lat[spec_num]).count)
@@ -284,20 +287,24 @@ def comparison_plot(
                 
             else:
                 # axis.scatter(x=[targ[spec_num][0]]*n_points, y=lat[spec_num][:n_points], linestyle='None', color='grey', alpha=0.05, s=10)
-                axis.errorbar(x=[targ[spec_num][0]], y=mode(lat[spec_num]).mode, 
+                # axis.errorbar(x=[targ[spec_num][0]], y=mode(lat[spec_num]).mode, 
+                #               yerr=[[np.quantile(lat[spec_num], 0.16)], [np.quantile(lat[spec_num], 0.84)]], 
+                #               linestyle='None', c='grey', alpha=0.05, markersize=10)
+                axis.errorbar(x=[targ[spec_num][0]], y=np.median(lat[spec_num]), 
                               yerr=[[np.quantile(lat[spec_num], 0.16)], [np.quantile(lat[spec_num], 0.84)]], 
-                              linestyle='None', c='grey', alpha=0.05, markersize=10)
-        
+                              linestyle='None', alpha=0.05, markersize=10, c='k')
+
         # n_points_an = 100
         # x_PCC_data = np.repeat(targ[:num_dist_specs_an,0], n_points_an, axis=0).flatten()
         # y_PCC_data = lat[:num_dist_specs_an,:n_points_an].flatten()
         x_PCC_data = targ[:num_dist_specs_an,0]
-        y_PCC_data = np.array([mode(lat[:num_dist_specs_an][j]).mode for j in range(num_dist_specs_an)])
-        
+        # y_PCC_data = np.array([mode(lat[:num_dist_specs_an][j]).mode for j in range(num_dist_specs_an)])
+        y_PCC_data = np.array([np.median(lat[:num_dist_specs_an][j]) for j in range(num_dist_specs_an)])
+
         # remove pegged values
-        keep = np.where((x_PCC_data != np.min(x_PCC_data)) & (x_PCC_data != np.max(x_PCC_data)))[0]
-        x_PCC_data = x_PCC_data[keep]
-        y_PCC_data = y_PCC_data[keep]
+        # keep = np.where((x_PCC_data != np.min(x_PCC_data)) & (x_PCC_data != np.max(x_PCC_data)))[0]
+        # x_PCC_data = x_PCC_data[keep]
+        # y_PCC_data = y_PCC_data[keep]
 
         x_PCC_data = np.log10(x_PCC_data) if i in log_params else x_PCC_data
         y_PCC_data = np.log10(y_PCC_data) if i in log_params else y_PCC_data
@@ -323,9 +330,9 @@ def comparison_plot(
             # y_data = y
 
             # remove pegged values
-            keep = np.where((x_data != np.min(x_data)) & (x_data != np.max(x_data)))[0]
-            x_data = x_data[keep]
-            y_data = y_data[keep]
+            # keep = np.where((x_data != np.min(x_data)) & (x_data != np.max(x_data)))[0]
+            # x_data = x_data[keep]
+            # y_data = y_data[keep]
 
             # using just gradient m and assuming intercept = 0
             bp, cov = curve_fit(line, x_data, y_data)
@@ -347,10 +354,10 @@ def comparison_plot(
 
         # takes standard deviation of all fit lines and uses it to get lower and upper quantile
         std = np.std(fit_lines, axis=1)
-        one_sig_low = np.mean(fit_lines, axis=1) - std
-        one_sig_upp = np.mean(fit_lines, axis=1) + std
+        one_sig_low = np.quantile(fit_lines, 0.16, axis=1)
+        one_sig_upp = np.quantile(fit_lines, 0.84, axis=1)
 
-        m_final = np.median(ms)
+        m_final = np.mean(ms)
         m_err_up = np.quantile(ms, 0.84) - m_final
         m_err_down = m_final - np.quantile(ms, 0.16)
 

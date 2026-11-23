@@ -79,7 +79,7 @@ def NF_predict(load_name, dec_load_name, names, object_names,
                 pred_data[key] = np.stack(transform(pred_data[key][:,0], back=True,
                                                 uncertainty=pred_data[key][:,1]), axis=1)
             elif key == 'targets':
-                # idxs = []
+                # idxs = []     # if uncertainties are not included in targets, need to take them from dataset with param_uncertainties with the correct indeces
                 # for pred_id in pred_data['ids']:
                 #     for j, name in enumerate(dataset.names):
                 #         if pred_id==name:
@@ -124,7 +124,7 @@ def main():
 
     numcycles=1
 
-    for i in [0]: #range(numcycles*3):
+    for i in [1,2]: #range(numcycles*3):
         if i < numcycles:
             load_name = '1_test_' + str(i+1)+'_synth_real'
             dec_load_name = load_name.split('_')[0]+str(i)

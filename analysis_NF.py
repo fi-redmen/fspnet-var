@@ -121,6 +121,8 @@ def analysis_NF(config: str = './config.yaml',
         separate_losses_train['reconstruct'] = [net.losses[0][i]['reconstruct'] for i in range(len(net.losses[0]))]
     if 'flow' in net.losses[0][0].keys():
         separate_losses_train['flow'] = [net.losses[0][i]['flow'] for i in range(len(net.losses[0]))]
+    if 'latent' in net.losses[1][0].keys():
+        separate_losses_train['latent'] = [net.losses[1][i]['latent'] for i in range(len(net.losses[1]))]
     separate_losses_train['total'] = [net.losses[0][i]['total'] for i in range(len(net.losses[0]))]
 
     separate_losses_val = {}
@@ -128,6 +130,8 @@ def analysis_NF(config: str = './config.yaml',
         separate_losses_val['reconstruct'] = [net.losses[1][i]['reconstruct'] for i in range(len(net.losses[1]))]
     if 'flow' in net.losses[1][0].keys():
         separate_losses_val['flow'] = [net.losses[1][i]['flow'] for i in range(len(net.losses[1]))]
+    if 'latent' in net.losses[1][0].keys():
+        separate_losses_val['latent'] = [net.losses[1][i]['latent'] for i in range(len(net.losses[1]))]
     separate_losses_val['total'] = [net.losses[1][i]['total'] for i in range(len(net.losses[1]))]
 
     # plot autoencoder performance - remember to change part of net_init to correspond to encoder only vs autoencoder
@@ -326,7 +330,7 @@ def main():
 
     numcycles=1
 
-    for i in [0]:#range(numcycles*3):
+    for i in [0,1,2]:#range(numcycles*3):
         if i < numcycles:
             load_name = '1_test_' + str(i+1)+'_synth_real'
             dec_load_name = load_name.split('_')[0]+str(i)
