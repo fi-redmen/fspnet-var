@@ -286,7 +286,7 @@ def NF_train(cycle_num: int | None = 0,
     '''---------- DECODER TRAINING ----------'''
     # train decoder on synthetic
     print('training decoder...')
-    # decoder.training(n_epochs, d_loaders)
+    decoder.training(n_epochs, d_loaders)
     print('decoder trained!')
 
     '''---------- ENCODER TRAINING SYNTHETIC ----------'''
@@ -360,4 +360,4 @@ def main(train=False,
 
 if __name__ == '__main__':
     # settings
-    main(num_cycles=1)
+    main(num_cycles=5)
